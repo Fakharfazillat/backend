@@ -4,6 +4,7 @@ import {
   getAllJobs,
   getJobById,
   deleteJob,
+  updateJob,
 } from "../controllers/job.controller.js";
 
 import isAuthenticated from "../middlewares/isAuthenticated.js";
@@ -24,6 +25,14 @@ router.get("/", getAllJobs);
 
 // Get single job
 router.get("/:id", getJobById);
+
+// Update job (recruiter only)
+router.put(
+  "/:id",
+  isAuthenticated,
+  authorizeRole("recruiter"),
+  updateJob
+);
 
 // Delete job
 router.delete(

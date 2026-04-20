@@ -151,3 +151,69 @@ export const deleteJob = async (req, res) => {
     });
   }
 };
+
+// 5. UPDATE JOB (Recruiter only)
+export const updateJob = async (req, res) => {
+  try {
+    // Extra safety
+    if (req.role !== "recruiter") {
+      return res.status(403).json({
+        success: false,
+        message: "Only recruiters can update jobs",
+      });
+    }
+
+    const jobId = req.params.id;
+    const {
+      title,
+      description,
+      skillsRequired,
+      location,
+      jobType,
+      experienceLevel,
+      salaryRange,
+      deadline,
+    } = req.body;
+
+    const job = await Job.findById(jobId);
+
+    if (!job) {
+      return res.status(404).json({
+        success: false,
+        message: "Job not found",
+      });
+    }
+
+    // Only owner recruiter can update
+    if (job.recruiter.toString() !== req.userId) {
+      return res.status(403).json({
+        success: false,
+        message: "Not authorized to update this job",
+      });
+    }
+
+    // Update fields if provided
+    if (title !== undefined) job.title = title;
+    if (description !== undefined) job.description = description;
+    if (skillsRequired !== undefined) job.skillsRequired = skillsRequired;
+    if (location !== undefined) job.location = location;
+    if (jobType !== undefined) job.jobType = jobType;
+    if (experienceLevel !== undefined) job.experienceLevel = experienceLevel;
+    if (salaryRange !== undefined) job.salaryRange = salaryRange;
+    if (deadline !== undefined) job.deadline = deadline;
+
+    await job.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Job updated successfully",
+      job,
+    });
+  } catch (error) {
+    console.error("Update job error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Server error updating job",
+    });
+  }
+};
